@@ -26,26 +26,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            mkdir -p shots
-            adb install -r app.apk || exit 1
-            PKG=com.makima.routernas
-            for page in overview devices network wifi game nas transfer plugins routerai system settings drawer; do
-              adb shell am force-stop $PKG
-              adb shell am start -n $PKG/.MainActivity --es smoke_page $page
-              sleep 6
-              adb exec-out screencap -p > shots/$page.png
-            done
-            adb shell am force-stop $PKG
-            adb shell am start -n $PKG/.MainActivity --ez smoke_switch true
-            sleep 3
-            adb exec-out screencap -p > shots/switch_wifi.png
-            sleep 6
-            adb exec-out screencap -p > shots/switch_plugins.png
-            sleep 7
-            adb exec-out screencap -p > shots/switch_drawer.png
-            adb logcat -d | grep -iE "MakimaSmoke|AndroidRuntime|FATAL" > shots/logcat.txt || true
-            ls -la shots
+          script: echo IyEvYmluL2Jhc2gKc2V0IC14Cm1rZGlyIC1wIHNob3RzCmFkYiBpbnN0YWxsIC1yIGFwcC5hcGsgfHwgZXhpdCAxClBLRz1jb20ubWFraW1hLnJvdXRlcm5hcwpmb3IgcGFnZSBpbiBvdmVydmlldyBkZXZpY2VzIG5ldHdvcmsgd2lmaSBnYW1lIG5hcyB0cmFuc2ZlciBwbHVnaW5zIHJvdXRlcmFpIHN5c3RlbSBzZXR0aW5ncyBkcmF3ZXI7IGRvCiAgYWRiIHNoZWxsIGFtIGZvcmNlLXN0b3AgJFBLRwogIGFkYiBzaGVsbCBhbSBzdGFydCAtbiAkUEtHLy5NYWluQWN0aXZpdHkgLS1lcyBzbW9rZV9wYWdlICRwYWdlCiAgc2xlZXAgNgogIGFkYiBleGVjLW91dCBzY3JlZW5jYXAgLXAgPiBzaG90cy8kcGFnZS5wbmcKZG9uZQphZGIgc2hlbGwgYW0gZm9yY2Utc3RvcCAkUEtHCmFkYiBzaGVsbCBhbSBzdGFydCAtbiAkUEtHLy5NYWluQWN0aXZpdHkgLS1leiBzbW9rZV9zd2l0Y2ggdHJ1ZQpzbGVlcCAzCmFkYiBleGVjLW91dCBzY3JlZW5jYXAgLXAgPiBzaG90cy9zd2l0Y2hfd2lmaS5wbmcKc2xlZXAgNgphZGIgZXhlYy1vdXQgc2NyZWVuY2FwIC1wID4gc2hvdHMvc3dpdGNoX3BsdWdpbnMucG5nCnNsZWVwIDcKYWRiIGV4ZWMtb3V0IHNjcmVlbmNhcCAtcCA+IHNob3RzL3N3aXRjaF9kcmF3ZXIucG5nCmFkYiBsb2djYXQgLWQgfCBncmVwIC1pRSAiTWFraW1hU21va2V8QW5kcm9pZFJ1bnRpbWV8RkFUQUwiID4gc2hvdHMvbG9nY2F0LnR4dCB8fCB0cnVlCmxzIC1sYSBzaG90cwo= | base64 -d > shots2.sh && bash shots2.sh
       - name: Upload shots
         uses: actions/upload-artifact@v4
         with:
