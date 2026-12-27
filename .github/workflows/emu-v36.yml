@@ -35,7 +35,7 @@ jobs:
             adb shell am start -n com.makima.routernas/.MainActivity --ez smoke_plugins true
             sleep 6
             adb exec-out screencap -p > shots/plugins.png
-            adb shell input tap 540 975
+            adb shell input tap 850 975
             sleep 5
             adb exec-out screencap -p > shots/detail-from-list.png
             adb shell input tap 540 475
