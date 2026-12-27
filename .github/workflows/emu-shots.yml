@@ -1,0 +1,56 @@
+name: emu-shots
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: APK download URL
+        required: true
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        run: curl -L -o app.apk "${{ inputs.apk_url }}" && ls -la app.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p shots
+            adb install -r app.apk
+            PKG=com.makima.routernas
+            for page in overview devices network wifi game nas transfer plugins routerai system settings drawer; do
+              adb shell am force-stop $PKG
+              adb shell am start -n $PKG/.MainActivity --es smoke_page $page
+              sleep 6
+              adb exec-out screencap -p > shots/$page.png
+              adb shell input swipe 540 1800 540 700 400
+              sleep 2
+              adb exec-out screencap -p > shots/${page}_scroll.png
+            done
+            adb shell am force-stop $PKG
+            adb shell am start -n $PKG/.MainActivity --es smoke_page overview --es smoke_theme makima
+            sleep 6
+            adb exec-out screencap -p > shots/overview_makima.png
+            adb shell am force-stop $PKG
+            adb shell am start -n $PKG/.MainActivity --es smoke_page settings --es smoke_theme makima
+            sleep 6
+            adb exec-out screencap -p > shots/settings_makima.png
+            adb logcat -d | grep -iE "MakimaSmoke|AndroidRuntime|FATAL" > shots/logcat.txt || true
+            ls -la shots
+      - name: Upload shots
+        uses: actions/upload-artifact@v4
+        with:
+          name: emu-shots
+          path: shots/
